@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Pharmacy architecture
+- Keep pharmacy domain rules and validation in `src/lib/pharmacy.ts`; deterministic helpers are tested independently of views.
+- Read-only synthetic demo data loads via a public server function and Query; private inventory uses the generated browser client and owner-scoped RLS.
+- Keep the single staff session subscription in the workspace shell; clear private Query data before sign-out to prevent disclosure.
+- Dispensing must call the atomic, idempotent `dispense_stock` SQL function so stock and receipts stay consistent under concurrency.
+- Pharmacy navigation uses individual TanStack file routes and shared layout in the root; filters and table search live in URL search state.

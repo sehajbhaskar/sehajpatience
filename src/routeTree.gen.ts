@@ -10,33 +10,79 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AddStockRouteImport } from './routes/add-stock'
+import { Route as DispenseRouteImport } from './routes/dispense'
+import { Route as ExpiryAlertsRouteImport } from './routes/expiry-alerts'
+import { Route as MedicinesRouteImport } from './routes/medicines'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AddStockRoute = AddStockRouteImport.update({
+  id: '/add-stock',
+  path: '/add-stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispenseRoute = DispenseRouteImport.update({
+  id: '/dispense',
+  path: '/dispense',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpiryAlertsRoute = ExpiryAlertsRouteImport.update({
+  id: '/expiry-alerts',
+  path: '/expiry-alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicinesRoute = MedicinesRouteImport.update({
+  id: '/medicines',
+  path: '/medicines',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/add-stock': typeof AddStockRoute
+  '/dispense': typeof DispenseRoute
+  '/expiry-alerts': typeof ExpiryAlertsRoute
+  '/medicines': typeof MedicinesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/add-stock': typeof AddStockRoute
+  '/dispense': typeof DispenseRoute
+  '/expiry-alerts': typeof ExpiryAlertsRoute
+  '/medicines': typeof MedicinesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/add-stock': typeof AddStockRoute
+  '/dispense': typeof DispenseRoute
+  '/expiry-alerts': typeof ExpiryAlertsRoute
+  '/medicines': typeof MedicinesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/add-stock' | '/dispense' | '/expiry-alerts' | '/medicines'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/add-stock' | '/dispense' | '/expiry-alerts' | '/medicines'
+  id:
+    | '__root__'
+    | '/'
+    | '/add-stock'
+    | '/dispense'
+    | '/expiry-alerts'
+    | '/medicines'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AddStockRoute: typeof AddStockRoute
+  DispenseRoute: typeof DispenseRoute
+  ExpiryAlertsRoute: typeof ExpiryAlertsRoute
+  MedicinesRoute: typeof MedicinesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +94,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/add-stock': {
+      id: '/add-stock'
+      path: '/add-stock'
+      fullPath: '/add-stock'
+      preLoaderRoute: typeof AddStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispense': {
+      id: '/dispense'
+      path: '/dispense'
+      fullPath: '/dispense'
+      preLoaderRoute: typeof DispenseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expiry-alerts': {
+      id: '/expiry-alerts'
+      path: '/expiry-alerts'
+      fullPath: '/expiry-alerts'
+      preLoaderRoute: typeof ExpiryAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medicines': {
+      id: '/medicines'
+      path: '/medicines'
+      fullPath: '/medicines'
+      preLoaderRoute: typeof MedicinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AddStockRoute: AddStockRoute,
+  DispenseRoute: DispenseRoute,
+  ExpiryAlertsRoute: ExpiryAlertsRoute,
+  MedicinesRoute: MedicinesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
