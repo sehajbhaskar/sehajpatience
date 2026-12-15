@@ -35,3 +35,4 @@ use the editor.
 - Keep the single staff session subscription in the workspace shell; clear private Query data before sign-out to prevent disclosure.
 - Dispensing must call the atomic, idempotent `dispense_stock` SQL function so stock and receipts stay consistent under concurrency.
 - Pharmacy navigation uses individual TanStack file routes and shared layout in the root; filters and table search live in URL search state.
+- Invoice scanning runs in `src/lib/invoice.server.ts` behind the auth-protected `scanInvoice` server function; scanned values only prefill the form and still pass `stockSchema` on save, so AI output is never written to stock unreviewed.

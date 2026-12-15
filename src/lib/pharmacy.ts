@@ -15,3 +15,29 @@ export const shortDate = (s:string) => new Date(s+'T00:00:00').toLocaleDateStrin
 export function csvText(headers: string[], rows: unknown[][]) { const escape=(v:unknown) => { let s=String(v??''); if(/^[=+@\-\t\r]/.test(s)) s="'"+s; return '"'+s.replaceAll('"','""')+'"'; }; return '\ufeff'+[headers,...rows].map(r=>r.map(escape).join(',')).join('\r\n'); }
 export function exportCsv(name:string, headers:string[], rows:unknown[][]) { const url=URL.createObjectURL(new Blob([csvText(headers,rows)],{type:'text/csv;charset=utf-8'})); const a=document.createElement('a'); a.href=url;a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000); }
 export function exportBatches(batches:Batch[]) { exportCsv('mediflow-inventory',['Medicine','Generic / Salt','Category','Batch','Supplier','Quantity','Purchase price (INR)','MRP (INR)','Expiry','Days remaining','Rack','Status'],batches.map(b=>[b.name,b.generic_name,b.category,b.batch_number,b.supplier,b.quantity,b.purchase_price,b.mrp,b.expiry_date,daysRemaining(b.expiry_date),b.rack,expiryStatus(b.expiry_date)])); }
+
+export const CATEGORIES = ['Antibiotics','Analgesics','IV Fluids','Emergency','Gastrointestinal','Cardiovascular','Antidiabetics','Other'] as const;
+export type ScannedItem = { name:string; generic_name:string; category:string; batch_number:string; supplier:string; quantity:number|null; purchase_price:number|null; mrp:number|null; expiry_date:string|null };
+/** Cleans one invoice line read by the scanner so only values the stock form can accept are prefilled. */
+export function normalizeScannedItem(raw: unknown, supplier: unknown = ''): ScannedItem | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+  const amount = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000000 ? Math.round(v * 100) / 100 : null);
+  const name = text(r['name'], 120);
+  if (!name) return null;
+  const qty = r['quantity'];
+  const date = text(r['expiry_date'], 10);
+  const category = text(r['category'], 60);
+  return {
+    name,
+    generic_name: text(r['generic_name'], 160),
+    category: (CATEGORIES as readonly string[]).includes(category) ? category : 'Other',
+    batch_number: text(r['batch_number'], 60),
+    supplier: text(r['supplier'], 120) || text(supplier, 120),
+    quantity: typeof qty === 'number' && Number.isInteger(qty) && qty > 0 && qty <= 1000000 ? qty : null,
+    purchase_price: amount(r['purchase_price']),
+    mrp: amount(r['mrp']),
+    expiry_date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) ? date : null,
+  };
+}
